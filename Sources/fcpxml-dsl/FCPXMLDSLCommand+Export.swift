@@ -27,11 +27,32 @@
 //  OTHER DEALINGS IN THE SOFTWARE.
 //
 
+// swiftlint:disable sorted_imports
 import FCPKit
 import FCPKitDSL
+import FCPKitDemo
 import Foundation
+// swiftlint:enable sorted_imports
 
 extension FCPXMLDSLCommand {
+  /// The package root: this file is `Sources/fcpxml-dsl/<file>.swift`.
+  private static var packageRoot: URL {
+    URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+  }
+
+  /// `export presentation`'s default output, `<package root>/presentation-export/`.
+  ///
+  /// Found from this file's path, so `swift run` and Xcode's Run (which
+  /// starts in DerivedData) write to the same place.
+  internal static var defaultPresentationOutput: URL {
+    packageRoot
+      .appendingPathComponent("presentation-export", isDirectory: true)
+      .appendingPathComponent("presentation.fcpxml")
+  }
+
   #if canImport(AVFoundation)
     internal static func exportTransitions(
       left: URL,
@@ -82,6 +103,40 @@ extension FCPXMLDSLCommand {
       let document = RGBDocument(projectName: projectName)
       try write(document: document, to: output, version: version)
       print("Wrote RGB cut → \(output.path)")
+    }
+
+    internal static func exportPresentation(
+      output: URL,
+      projectName: String,
+      version: FCPXMLVersion
+    ) async throws {
+      // Thin editable shell in FCPKitDemo; this command only invokes it.
+      try FileManager.default.createDirectory(
+        at: output.deletingLastPathComponent(),
+        withIntermediateDirectories: true
+      )
+      let image = try copyMedia(PresentationDocument.placeholderImageURL, besideOutput: output)
+      let document = PresentationDocument(projectName: projectName, imageURL: image)
+      try write(document: document, to: output, version: version)
+      print("Wrote presentation → \(output.path)")
+      print("Copied media → \(image.path)")
+    }
+
+    /// Copies `source` into `<output name>-media/` next to `output`, replacing
+    /// any earlier copy, so the document doesn't reference `.build`.
+    private static func copyMedia(_ source: URL, besideOutput output: URL) throws -> URL {
+      let folder = output.deletingLastPathComponent()
+        .appendingPathComponent(
+          "\(output.deletingPathExtension().lastPathComponent)-media",
+          isDirectory: true
+        )
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let destination = folder.appendingPathComponent(source.lastPathComponent)
+      if FileManager.default.fileExists(atPath: destination.path) {
+        try FileManager.default.removeItem(at: destination)
+      }
+      try FileManager.default.copyItem(at: source, to: destination)
+      return destination.standardizedFileURL
     }
   #endif
 

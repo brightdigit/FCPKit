@@ -32,6 +32,10 @@ let package = Package(
             name: "FCPKitDSL",
             targets: ["FCPKitDSL"]
         ),
+        .library(
+            name: "FCPKitDemo",
+            targets: ["FCPKitDemo"]
+        ),
         .executable(
             name: "fcpxml-generator",
             targets: ["fcpxml-generator"]
@@ -43,6 +47,10 @@ let package = Package(
         .executable(
             name: "fcpxml-diff",
             targets: ["FCPXMLDiffCLI"]
+        ),
+        .executable(
+            name: "FCPKitDemoTool",
+            targets: ["FCPKitDemoTool"]
         ),
     ],
     dependencies: [
@@ -69,23 +77,39 @@ let package = Package(
             name: "FCPKitDSL",
             dependencies: ["FCPKit"]
         ),
+        .target(
+            name: "FCPKitDemo",
+            dependencies: ["FCPKitDSL"],
+            resources: [
+                .process("Resources")
+            ]
+        ),
         .executableTarget(
             name: "fcpxml-generator",
             dependencies: ["FCPKitMediaTools"]
         ),
         .executableTarget(
             name: "fcpxml-dsl",
-            dependencies: ["FCPKit", "FCPKitDSL", "FCPKitMediaTools", "FCPKitScripting"]
+            dependencies: ["FCPKit", "FCPKitDSL", "FCPKitDemo", "FCPKitMediaTools", "FCPKitScripting"]
         ),
         .executableTarget(
             name: "FCPXMLDiffCLI",
             dependencies: ["FCPXMLDiff"]
+        ),
+        // `swift run FCPKitDemoTool [dir] [--open]` (or Xcode's Run, no
+        // arguments) writes `fcpkit-demo/presentation.fcpxml` from
+        // `PresentationDocument` and prints its paths; `--open` imports it.
+        .executableTarget(
+            name: "FCPKitDemoTool",
+            dependencies: ["FCPKit", "FCPKitDemo", "FCPKitScripting"]
         ),
         .testTarget(
             name: "FCPKitTests",
             dependencies: ["FCPKit", "FCPKitMediaTools", "FCPXMLDiff", "XMLCoder"],
             exclude: [
                 "FeaturePairs",
+                // Loaded from disk via #filePath (see XMLFixture.swift), not Bundle.module.
+                "Fixtures",
             ],
             resources: [
                 .copy("TestData")
@@ -98,6 +122,10 @@ let package = Package(
         .testTarget(
             name: "FCPKitDSLTests",
             dependencies: ["FCPKitDSL", "FCPKit", "FCPXMLDiff"]
+        ),
+        .testTarget(
+            name: "FCPKitDemoTests",
+            dependencies: ["FCPKitDemo", "FCPKit", "FCPKitDSL", "FCPXMLDiff"]
         ),
     ]
 )
