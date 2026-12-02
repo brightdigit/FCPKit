@@ -159,7 +159,31 @@ anchored content (titles, connected clips) attaches with
 
 `FCPKitDemo` ships `PresentationDocument`, a starter deck of titled color
 slides, transitions, and a bundled still image. Edit its `body` to author your
-own cut, then export it:
+own cut, then run the demo tool. It takes no arguments, so Xcode's Run works
+as-is (pick the `FCPKitDemoTool` scheme):
+
+```sh
+swift run FCPKitDemoTool              # write the file and print its paths
+swift run FCPKitDemoTool --open       # also import it into Final Cut Pro
+swift run FCPKitDemoTool ~/Desktop    # write somewhere else
+```
+
+`FCPKitDemoTool` writes `fcpkit-demo/presentation.fcpxml` at the package root
+(found from the source file's path, so `swift run` and Xcode's Run, which
+starts in DerivedData, write to the same place), with the still copied to
+`fcpkit-demo/presentation-media/`. `fcpkit-demo/` is gitignored. Each run names
+the project `FCPKit Presentation <timestamp>`, so repeated imports never clash,
+and always prints the `.fcpxml` path, the media path, and the project name.
+
+By default it doesn't touch Final Cut Pro: import the file with File > Import >
+XML. With `--open` it opens the file in Final Cut Pro and waits up to 60 seconds
+for the project to appear. Final Cut Pro first asks "Which library do you want
+to import into?", so choose a library (it does this even with no `<library
+location>`, and a location naming another library doesn't skip it). Polling the
+libraries needs Automation permission for Terminal or Xcode. Delete the
+imported projects by hand when you're done.
+
+`fcpxml-dsl` can also export the same document:
 
 ```sh
 swift run fcpxml-dsl export presentation
