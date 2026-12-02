@@ -35,6 +35,24 @@ import Foundation
 // swiftlint:enable sorted_imports
 
 extension FCPXMLDSLCommand {
+  /// The package root: this file is `Sources/fcpxml-dsl/<file>.swift`.
+  private static var packageRoot: URL {
+    URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+  }
+
+  /// `export presentation`'s default output, `<package root>/presentation-export/`.
+  ///
+  /// Found from this file's path, so `swift run` and Xcode's Run (which
+  /// starts in DerivedData) write to the same place.
+  internal static var defaultPresentationOutput: URL {
+    packageRoot
+      .appendingPathComponent("presentation-export", isDirectory: true)
+      .appendingPathComponent("presentation.fcpxml")
+  }
+
   #if canImport(AVFoundation)
     internal static func exportTransitions(
       left: URL,
@@ -121,24 +139,6 @@ extension FCPXMLDSLCommand {
       return destination.standardizedFileURL
     }
   #endif
-
-  /// The package root: this file is `Sources/fcpxml-dsl/<file>.swift`.
-  private static var packageRoot: URL {
-    URL(fileURLWithPath: #filePath)
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-  }
-
-  /// `export presentation`'s default output, `<package root>/presentation-export/`.
-  ///
-  /// Found from this file's path, so `swift run` and Xcode's Run (which
-  /// starts in DerivedData) write to the same place.
-  internal static var defaultPresentationOutput: URL {
-    packageRoot
-      .appendingPathComponent("presentation-export", isDirectory: true)
-      .appendingPathComponent("presentation.fcpxml")
-  }
 
   private static func write(
     document: some Document,

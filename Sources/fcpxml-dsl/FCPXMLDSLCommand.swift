@@ -154,7 +154,8 @@ internal enum FCPXMLDSLCommand {
       projectName: String,
       version: FCPXMLVersion
     ) async throws {
-      let output = positionals.first.map { URL(fileURLWithPath: $0).standardizedFileURL }
+      let output =
+        positionals.first.map { URL(fileURLWithPath: $0).standardizedFileURL }
         ?? defaultPresentationOutput
       try await exportPresentation(
         output: output,
