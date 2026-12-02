@@ -132,10 +132,12 @@ struct TransitionsCut: Document {
     var body: some DocumentContent {
         Project(name: "DSL Transitions") {
             Sequence(format: .p1080p24) {
-                AssetClip(leftURL, duration: FCPTime(numerator: 240, denominator: 24))
+                AssetClip(leftURL)
+                    .duration(FCPTime(numerator: 240, denominator: 24))
                     .audioRole("dialogue")
                 Transition(.crossDissolve)
-                AssetClip(rightURL, duration: FCPTime(numerator: 216, denominator: 24))
+                AssetClip(rightURL)
+                    .duration(FCPTime(numerator: 216, denominator: 24))
                     .audioRole("dialogue")
             }
         }
@@ -152,6 +154,26 @@ anchored content (titles, connected clips) attaches with
 (`swift run fcpxml-dsl export`) and can send them to a running Final Cut Pro
 (`swift run fcpxml-dsl verify-import`). Import verification evidence lives in
 [`docs/manual/typed-generation-gate.md`](docs/manual/typed-generation-gate.md).
+
+### Presentation demo
+
+`FCPKitDemo` ships `PresentationDocument`, a starter deck of titled color
+slides, transitions, and a bundled still image. Edit its `body` to author your
+own cut, then export it:
+
+```sh
+swift run fcpxml-dsl export presentation presentation.fcpxml
+```
+
+To confirm Final Cut Pro accepts the file, import it into the running app:
+
+```sh
+swift run fcpxml-dsl verify-import presentation.fcpxml
+```
+
+`verify-import` imports into Final Cut Pro's **active library** (it needs
+Automation permission, plus Accessibility for the rejection-alert check), so
+remove the imported project by hand afterwards.
 
 ### Scripting inspector (macOS)
 
