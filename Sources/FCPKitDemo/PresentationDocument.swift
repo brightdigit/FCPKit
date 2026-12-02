@@ -48,6 +48,9 @@ public struct PresentationDocument: Document {
   /// The Final Cut Pro project name written into the exported document.
   public let projectName: String
 
+  /// The still used by the sample image slide; defaults to ``placeholderImageURL``.
+  public let imageURL: URL
+
   /// The project shell; author the cut inside the ``Sequence``.
   public var body: DocumentGroup {
     Project(name: projectName) {
@@ -67,7 +70,7 @@ public struct PresentationDocument: Document {
         }
         Transition(.crossDissolve)
         AssetClip(
-          .still(url: Self.placeholderImageURL, width: 1_920, height: 1_080)
+          .still(url: imageURL, width: 1_920, height: 1_080)
         )
         .duration(4.0)
         .anchor(lane: 1) {
@@ -79,8 +82,14 @@ public struct PresentationDocument: Document {
   }
 
   /// Creates a presentation document shell.
-  public init(projectName: String = "FCPKit Presentation") {
+  ///
+  /// - Parameters:
+  ///   - projectName: The Final Cut Pro project name.
+  ///   - imageURL: The still for the image slide. Pass a copy outside `.build`
+  ///     to keep the exported document valid after a clean build.
+  public init(projectName: String = "FCPKit Presentation", imageURL: URL? = nil) {
     self.projectName = projectName
+    self.imageURL = imageURL ?? Self.placeholderImageURL
   }
 }
 

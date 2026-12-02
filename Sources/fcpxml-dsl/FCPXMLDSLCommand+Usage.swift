@@ -60,6 +60,8 @@ extension FCPXMLDSLCommand {
       DESCRIPTION:
           `export` probes media durations with AVFoundation, builds a typed DSL
           document, and writes FCPXML you can import into Final Cut Pro.
+          `export presentation` copies its media into `<output>-media/` next to
+          the .fcpxml so the file stays valid after a `.build` clean.
 
           `verify-import` opens the file in Final Cut Pro and confirms the
           project appears in the library (needs Automation permission; the

@@ -165,6 +165,10 @@ own cut, then export it:
 swift run fcpxml-dsl export presentation presentation.fcpxml
 ```
 
+The bundled still is copied to `presentation-media/` beside the output, and the
+`.fcpxml` references that copy, so keep the two together. A `.build` clean
+doesn't break the export.
+
 To confirm Final Cut Pro accepts the file, import it into the running app:
 
 ```sh

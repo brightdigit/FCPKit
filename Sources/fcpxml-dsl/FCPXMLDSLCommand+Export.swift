@@ -93,9 +93,28 @@ extension FCPXMLDSLCommand {
       version: FCPXMLVersion
     ) async throws {
       // Thin editable shell in FCPKitDemo; this command only invokes it.
-      let document = PresentationDocument(projectName: projectName)
+      let image = try copyMedia(PresentationDocument.placeholderImageURL, besideOutput: output)
+      let document = PresentationDocument(projectName: projectName, imageURL: image)
       try write(document: document, to: output, version: version)
       print("Wrote presentation → \(output.path)")
+      print("Copied media → \(image.path)")
+    }
+
+    /// Copies `source` into `<output name>-media/` next to `output`, replacing
+    /// any earlier copy, so the document doesn't reference `.build`.
+    private static func copyMedia(_ source: URL, besideOutput output: URL) throws -> URL {
+      let folder = output.deletingLastPathComponent()
+        .appendingPathComponent(
+          "\(output.deletingPathExtension().lastPathComponent)-media",
+          isDirectory: true
+        )
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let destination = folder.appendingPathComponent(source.lastPathComponent)
+      if FileManager.default.fileExists(atPath: destination.path) {
+        try FileManager.default.removeItem(at: destination)
+      }
+      try FileManager.default.copyItem(at: source, to: destination)
+      return destination.standardizedFileURL
     }
   #endif
 
