@@ -107,7 +107,7 @@ extension FCPXMLDSLCommand {
     }
 
     /// Launches Final Cut Pro if needed and returns the pre-import project census.
-    internal static func ensureFinalCutReady() async throws -> [String] {
+    private static func ensureFinalCutReady() async throws -> [String] {
       if !FCPApplication.isFinalCutRunning() {
         print("Launching Final Cut Pro…")
         try runOpenTool(["-b", FCPApplication.bundleIdentifier])
@@ -122,7 +122,7 @@ extension FCPXMLDSLCommand {
       throw FCPXMLDSLCommandError.finalCutUnavailable
     }
 
-    internal static func openInFinalCut(_ fileURL: URL) throws {
+    private static func openInFinalCut(_ fileURL: URL) throws {
       try runOpenTool(["-b", FCPApplication.bundleIdentifier, fileURL.path])
     }
 
@@ -176,7 +176,7 @@ extension FCPXMLDSLCommand {
       throw FCPXMLDSLCommandError.importTimedOut(expected.joined(separator: ", "))
     }
 
-    internal static func rejectionAlertText(warned: inout Bool) -> String? {
+    private static func rejectionAlertText(warned: inout Bool) -> String? {
       let query = """
         tell application "System Events"
           set fcp to first application process ¬
@@ -204,7 +204,7 @@ extension FCPXMLDSLCommand {
       return result.output.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    internal static func dismissRejectionAlert() {
+    private static func dismissRejectionAlert() {
       let click = """
         tell application "System Events"
           set fcp to first application process ¬
@@ -215,7 +215,7 @@ extension FCPXMLDSLCommand {
       _ = runOSAScript(click)
     }
 
-    internal static func runOpenTool(_ arguments: [String]) throws {
+    private static func runOpenTool(_ arguments: [String]) throws {
       let process = Process()
       process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
       process.arguments = arguments
@@ -226,7 +226,7 @@ extension FCPXMLDSLCommand {
       }
     }
 
-    internal static func runOSAScript(_ script: String) -> (status: Int32, output: String) {
+    private static func runOSAScript(_ script: String) -> (status: Int32, output: String) {
       let process = Process()
       process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
       process.arguments = ["-e", script]
