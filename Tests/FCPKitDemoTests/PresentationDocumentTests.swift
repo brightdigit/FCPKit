@@ -107,6 +107,26 @@ internal struct PresentationDocumentTests {
   }
 
   @Test
+  internal func libraryURLBecomesTheLibraryLocation() throws {
+    let bundle = URL(
+      fileURLWithPath: "/tmp/presentation-export/FCPKit Presentation 1.fcpbundle",
+      isDirectory: true
+    )
+    let exported = try PresentationDocument(libraryURL: bundle).export()
+    let library = try #require(exported.library)
+    #expect(library.location == bundle.absoluteString)
+    #expect(library.location?.hasSuffix(".fcpbundle/") == true)
+    #expect(library.colorProcessing == .wideHDR)
+    #expect(library.events?.first?.projects?.first?.name == "FCPKit Presentation")
+  }
+
+  @Test
+  internal func omittedLibraryURLWritesNoLocation() throws {
+    let exported = try PresentationDocument().export()
+    #expect(exported.library?.location == nil)
+  }
+
+  @Test
   internal func placeholderImageIsBundled() {
     let url = PresentationDocument.placeholderImageURL
     #expect(FileManager.default.fileExists(atPath: url.path))

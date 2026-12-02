@@ -98,10 +98,33 @@ extension FCPXMLDSLCommand {
         withIntermediateDirectories: true
       )
       let image = try copyMedia(PresentationDocument.placeholderImageURL, besideOutput: output)
-      let document = PresentationDocument(projectName: projectName, imageURL: image)
+      let library = newLibraryURL(named: projectName, in: output.deletingLastPathComponent())
+      let document = PresentationDocument(
+        projectName: projectName,
+        imageURL: image,
+        libraryURL: library
+      )
       try write(document: document, to: output, version: version)
       print("Wrote presentation → \(output.path)")
       print("Copied media → \(image.path)")
+      print("Library → \(library.path) (Final Cut Pro creates it on import)")
+    }
+
+    /// A `<name> <timestamp>.fcpbundle` URL in `directory` that doesn't exist
+    /// yet, so each import gets its own new library and never clashes with an
+    /// earlier project of the same name.
+    private static func newLibraryURL(named name: String, in directory: URL) -> URL {
+      let formatter = DateFormatter()
+      formatter.locale = Locale(identifier: "en_US_POSIX")
+      formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
+      let base = "\(name) \(formatter.string(from: Date()))"
+      var candidate = directory.appendingPathComponent("\(base).fcpbundle", isDirectory: true)
+      var suffix = 2
+      while FileManager.default.fileExists(atPath: candidate.path) {
+        candidate = directory.appendingPathComponent("\(base) \(suffix).fcpbundle", isDirectory: true)
+        suffix += 1
+      }
+      return candidate
     }
 
     /// Copies `source` into `<output name>-media/` next to `output`, replacing

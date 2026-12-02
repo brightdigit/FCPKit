@@ -51,34 +51,41 @@ public struct PresentationDocument: Document {
   /// The still used by the sample image slide; defaults to ``placeholderImageURL``.
   public let imageURL: URL
 
+  /// The `.fcpbundle` written as the library's `location`, or `nil` for none.
+  ///
+  /// When it names a library that doesn't exist yet, Final Cut Pro creates and
+  /// opens it on import, instead of importing into the active library.
+  public let libraryURL: URL?
+
   /// The project shell; author the cut inside the ``Sequence``.
   public var body: DocumentGroup {
-    Project(name: projectName) {
-      Sequence {
-        Color.white.duration(2.0).anchor(lane: 1) {
-          Title("Welcome to FCPKit!").fontColor(.black).alignment(.center)
-        }
-        Transition(.diagonal)
-        Color.green.duration(5.0).anchor(lane: 1) {
-          Title("This library allows you to create Final Cut Pro project documents at ease.")
-            .alignment(.center)
-            .textBox(.fillFrame(inset: 80))
-        }
-        Transition(.push)
-        Color.blue.duration(3.0).anchor(lane: 1) {
-          Title("Typed FCPXML, ready for Final Cut Pro.").alignment(.center)
-        }
-        Transition(.crossDissolve)
-        AssetClip(
-          .still(url: imageURL, width: 1_920, height: 1_080)
-        )
-        .duration(4.0)
-        .anchor(lane: 1) {
-          Title("Bundled stills ship with FCPKitDemo resources.").alignment(.center)
+    Library(location: libraryURL?.absoluteString, colorProcessing: .wideHDR) {
+      Project(name: projectName) {
+        Sequence {
+          Color.white.duration(2.0).anchor(lane: 1) {
+            Title("Welcome to FCPKit!").fontColor(.black).alignment(.center)
+          }
+          Transition(.diagonal)
+          Color.green.duration(5.0).anchor(lane: 1) {
+            Title("This library allows you to create Final Cut Pro project documents at ease.")
+              .alignment(.center)
+              .textBox(.fillFrame(inset: 80))
+          }
+          Transition(.push)
+          Color.blue.duration(3.0).anchor(lane: 1) {
+            Title("Typed FCPXML, ready for Final Cut Pro.").alignment(.center)
+          }
+          Transition(.crossDissolve)
+          AssetClip(
+            .still(url: imageURL, width: 1_920, height: 1_080)
+          )
+          .duration(4.0)
+          .anchor(lane: 1) {
+            Title("Bundled stills ship with FCPKitDemo resources.").alignment(.center)
+          }
         }
       }
     }
-    .colorProcessing(.wideHDR)
   }
 
   /// Creates a presentation document shell.
@@ -87,9 +94,16 @@ public struct PresentationDocument: Document {
   ///   - projectName: The Final Cut Pro project name.
   ///   - imageURL: The still for the image slide. Pass a copy outside `.build`
   ///     to keep the exported document valid after a clean build.
-  public init(projectName: String = "FCPKit Presentation", imageURL: URL? = nil) {
+  ///   - libraryURL: A `.fcpbundle` URL for the library's `location`. Pass one
+  ///     that doesn't exist yet to have Final Cut Pro create a new library.
+  public init(
+    projectName: String = "FCPKit Presentation",
+    imageURL: URL? = nil,
+    libraryURL: URL? = nil
+  ) {
     self.projectName = projectName
     self.imageURL = imageURL ?? Self.placeholderImageURL
+    self.libraryURL = libraryURL
   }
 }
 
