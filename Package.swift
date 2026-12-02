@@ -97,6 +97,8 @@ let package = Package(
             dependencies: ["FCPKit", "FCPKitMediaTools", "FCPXMLDiff", "XMLCoder"],
             exclude: [
                 "FeaturePairs",
+                // Loaded from disk via #filePath (see XMLFixture.swift), not Bundle.module.
+                "Fixtures",
             ],
             resources: [
                 .copy("TestData")
