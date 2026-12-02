@@ -61,7 +61,9 @@ public struct Sequence: DSLNode {
       content.contents.spineItems(resources: &resources),
       frameDuration: format?.format.frameDuration
     )
-    let items = Layout.clearingStillMediaStarts(packed.items, assets: resources.registeredAssets)
+    let items = Layout.basingAnchorsOnHostStarts(
+      Layout.basingStillMediaStarts(packed.items, assets: resources.registeredAssets)
+    )
     return .sequence(
       FCPKit.Sequence(
         format: formatRef,

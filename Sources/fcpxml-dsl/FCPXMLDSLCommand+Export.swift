@@ -53,6 +53,15 @@ extension FCPXMLDSLCommand {
       .appendingPathComponent("presentation.fcpxml")
   }
 
+  /// One sortable local timestamp per run, safe for Final Cut Pro names,
+  /// shared by the default project name and the event name.
+  internal static let runTimestamp: String = {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
+    return formatter.string(from: Date())
+  }()
+
   #if canImport(AVFoundation)
     internal static func exportTransitions(
       left: URL,
@@ -145,7 +154,12 @@ extension FCPXMLDSLCommand {
     to output: URL,
     version: FCPXMLVersion
   ) throws {
-    let model = try document.export(version: version)
+    var model = try document.export(version: version)
+    // Demo documents leave their event "Untitled"; name it per run so
+    // re-importing a demo never lands in (or clashes with) an earlier one.
+    for index in model.library?.events?.indices ?? 0..<0 {
+      model.library?.events?[index].name = "FCPKit Demo \(runTimestamp)"
+    }
     try FCPXMLParser().write(model, to: output)
   }
 }

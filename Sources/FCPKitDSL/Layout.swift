@@ -54,6 +54,10 @@ internal enum Layout {
     internal let longest: Int64
   }
 
+  /// Final Cut Pro's media origin for still images: real exports place still
+  /// `<video>` at `start="3600s"`, the same origin generators and titles use.
+  internal static let stillMediaOrigin = FCPTime(numerator: 3_600)
+
   /// Packs spine offsets using centered transition overlap.
   ///
   /// Each transition of duration `T` overlaps the previous clip's end and the next
@@ -83,12 +87,15 @@ internal enum Layout {
     return Packed(items: output, duration: render(max(cursor, longest), tickDenominator))
   }
 
-  /// Drops media `start` on still story items (`asset` `duration="0s"`).
+  /// Rebases media `start` on still story items (`asset` `duration="0s"`) onto
+  /// ``stillMediaOrigin``.
   ///
-  /// Stills lower to `<video>`; transition packing still seeks by `T/2`. That
-  /// offset is meaningful for movies but seeks into zero-length still media —
-  /// clear it for still `<video>` (and any residual still `<asset-clip>`).
-  internal static func clearingStillMediaStarts(
+  /// Stills lower to `<video>`, and transition packing seeks an incoming clip by
+  /// `T/2` to give the transition a head handle. A still's asset is zero-length,
+  /// so a missing (or `0`-based) `start` leaves no handle and Final Cut Pro
+  /// silently drops the transition on import. Matching real exports, the start
+  /// becomes `3600s + T/2` (or `3600s` with no incoming transition).
+  internal static func basingStillMediaStarts(
     _ items: [FCPKit.SpineItem],
     assets: [FCPKit.Asset]
   ) -> [FCPKit.SpineItem] {
@@ -106,18 +113,27 @@ internal enum Layout {
         guard let ref = video.ref?.rawValue, stillIDs.contains(ref) else {
           return item
         }
-        video.start = nil
+        video.start = stillStart(video.start)
         return .video(video)
       case .assetClip(var clip):
         guard let ref = clip.ref?.rawValue, stillIDs.contains(ref) else {
           return item
         }
-        clip.start = nil
+        clip.start = stillStart(clip.start)
         return .assetClip(clip)
       default:
         return item
       }
     }
+  }
+
+  private static func stillStart(_ handle: String?) -> String {
+    guard let handle, let time = FCPTime(handle),
+      let based = try? stillMediaOrigin.adding(time)
+    else {
+      return stillMediaOrigin.description
+    }
+    return based.description
   }
 
   private static func packItem(

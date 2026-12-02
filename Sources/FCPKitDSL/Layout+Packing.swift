@@ -38,20 +38,14 @@ extension Layout {
     tickDenominator: Int32
   ) throws(BuildError) -> PackStep? {
     switch item {
-    case .assetClip(var clip):
-      let placement = try placeOverlapping(
-        duration: clip.duration,
-        subject: "asset clip",
+    case .assetClip(let clip):
+      return try packAssetClip(
+        clip,
         overlap: overlap,
         cursor: cursor,
         longest: longest,
-        tickDenominator: tickDenominator,
-        anchoredExtent: anchoredExtent(clip.anchoredItems, tickDenominator)
+        tickDenominator: tickDenominator
       )
-      clip.offset = render(placement.offset, tickDenominator)
-      clip.start = placement.start == 0 ? nil : render(placement.start, tickDenominator)
-      clip.duration = render(placement.duration, tickDenominator)
-      return PackStep(item: .assetClip(clip), cursor: placement.cursor, longest: placement.longest)
 
     case .video(var video):
       let placement = try placeOverlapping(
@@ -66,6 +60,12 @@ extension Layout {
       video.offset = render(placement.offset, tickDenominator)
       video.start = placement.start == 0 ? nil : render(placement.start, tickDenominator)
       video.duration = render(placement.duration, tickDenominator)
+      video.anchoredItems = trimmingAnchorsToHostEnd(
+        video.anchoredItems,
+        placement,
+        overlap,
+        tickDenominator
+      )
       return PackStep(item: .video(video), cursor: placement.cursor, longest: placement.longest)
 
     case .generator(var gen):
@@ -89,6 +89,35 @@ extension Layout {
     default:
       return nil
     }
+  }
+
+  private static func packAssetClip(
+    _ clip: FCPKit.AssetClip,
+    overlap: Overlap,
+    cursor: Int64,
+    longest: Int64,
+    tickDenominator: Int32
+  ) throws(BuildError) -> PackStep {
+    var clip = clip
+    let placement = try placeOverlapping(
+      duration: clip.duration,
+      subject: "asset clip",
+      overlap: overlap,
+      cursor: cursor,
+      longest: longest,
+      tickDenominator: tickDenominator,
+      anchoredExtent: anchoredExtent(clip.anchoredItems, tickDenominator)
+    )
+    clip.offset = render(placement.offset, tickDenominator)
+    clip.start = placement.start == 0 ? nil : render(placement.start, tickDenominator)
+    clip.duration = render(placement.duration, tickDenominator)
+    clip.anchoredItems = trimmingAnchorsToHostEnd(
+      clip.anchoredItems,
+      placement,
+      overlap,
+      tickDenominator
+    )
+    return PackStep(item: .assetClip(clip), cursor: placement.cursor, longest: placement.longest)
   }
 
   internal static func packNonOverlapping(

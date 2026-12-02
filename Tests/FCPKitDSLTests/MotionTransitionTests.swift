@@ -64,7 +64,7 @@ internal struct MotionTransitionTests {
   }
 
   @Test
-  internal func crossDissolveUsesVideoLookIndexTwelveAndDisableDRT() throws {
+  internal func crossDissolveMatchesFinalCutExportParams() throws {
     struct Cut: Document {
       var body: some DocumentContent {
         Sequence {
@@ -81,13 +81,14 @@ internal struct MotionTransitionTests {
       return
     }
     let videoFilter = try #require(transition.filterVideo?.first)
+    // Values from Final Cut Pro 12.3's own export
+    // (FeaturePairs/transitions/after.fcpxml).
     let paramNames = videoFilter.param?.map(\.name)
-    #expect(paramNames == ["Look", "Amount", "Ease", "Ease Amount", "disableDRT"])
-    #expect(videoFilter.param?.first { $0.name == "Look" }?.value == "12 (Video)")
-    #expect(videoFilter.param?.first { $0.name == "disableDRT" }?.value == "1")
+    #expect(paramNames == ["Look", "Amount", "Ease", "Ease Amount"])
+    #expect(videoFilter.param?.first { $0.name == "Look" }?.value == "11 (Video)")
 
     let xml = try FCPXMLParser().encodeToString(exported)
-    #expect(xml.contains(#"value="12 (Video)""#))
+    #expect(xml.contains(#"value="11 (Video)""#))
     #expect(!xml.contains(#"<data key="effectConfig">\#n"#))
   }
 }
