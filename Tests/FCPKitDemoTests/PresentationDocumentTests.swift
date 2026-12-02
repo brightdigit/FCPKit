@@ -99,6 +99,14 @@ internal struct PresentationDocumentTests {
   }
 
   @Test
+  internal func imageURLOverridesBundledStill() throws {
+    let copy = URL(fileURLWithPath: "/tmp/presentation-media/Placeholder.jpg")
+    let exported = try PresentationDocument(imageURL: copy).export()
+    let asset = try #require(exported.resources?.assets?.first)
+    #expect(asset.mediaRep?.first?.src == copy.absoluteString)
+  }
+
+  @Test
   internal func placeholderImageIsBundled() {
     let url = PresentationDocument.placeholderImageURL
     #expect(FileManager.default.fileExists(atPath: url.path))

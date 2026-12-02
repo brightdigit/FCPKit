@@ -132,10 +132,12 @@ struct TransitionsCut: Document {
     var body: some DocumentContent {
         Project(name: "DSL Transitions") {
             Sequence(format: .p1080p24) {
-                AssetClip(leftURL, duration: FCPTime(numerator: 240, denominator: 24))
+                AssetClip(leftURL)
+                    .duration(FCPTime(numerator: 240, denominator: 24))
                     .audioRole("dialogue")
                 Transition(.crossDissolve)
-                AssetClip(rightURL, duration: FCPTime(numerator: 216, denominator: 24))
+                AssetClip(rightURL)
+                    .duration(FCPTime(numerator: 216, denominator: 24))
                     .audioRole("dialogue")
             }
         }
@@ -152,6 +154,60 @@ anchored content (titles, connected clips) attaches with
 (`swift run fcpxml-dsl export`) and can send them to a running Final Cut Pro
 (`swift run fcpxml-dsl verify-import`). Import verification evidence lives in
 [`docs/manual/typed-generation-gate.md`](docs/manual/typed-generation-gate.md).
+
+### Presentation demo
+
+`FCPKitDemo` ships `PresentationDocument`, a starter deck of titled color
+slides, transitions, and a bundled still image. Edit its `body` to author your
+own cut, then run the demo tool. It takes no arguments, so Xcode's Run works
+as-is (pick the `FCPKitDemoTool` scheme):
+
+```sh
+swift run FCPKitDemoTool              # write the file and print its paths
+swift run FCPKitDemoTool --open       # also import it into Final Cut Pro
+swift run FCPKitDemoTool ~/Desktop    # write somewhere else
+```
+
+`FCPKitDemoTool` writes `fcpkit-demo/presentation.fcpxml` at the package root
+(found from the source file's path, so `swift run` and Xcode's Run, which
+starts in DerivedData, write to the same place), with the still copied to
+`fcpkit-demo/presentation-media/`. `fcpkit-demo/` is gitignored. Each run names
+the project `FCPKit Presentation <timestamp>`, so repeated imports never clash,
+and always prints the `.fcpxml` path, the media path, and the project name.
+
+By default it doesn't touch Final Cut Pro: import the file with File > Import >
+XML. With `--open` it opens the file in Final Cut Pro and waits up to 60 seconds
+for the project to appear. Final Cut Pro first asks "Which library do you want
+to import into?", so choose a library (it does this even with no `<library
+location>`, and a location naming another library doesn't skip it). Polling the
+libraries needs Automation permission for Terminal or Xcode. Delete the
+imported projects by hand when you're done.
+
+`fcpxml-dsl` can also export the same document:
+
+```sh
+swift run fcpxml-dsl export presentation
+```
+
+With no output path, the file goes to `presentation-export/presentation.fcpxml`
+at the package root, located from the source file's path, so Xcode's Run writes
+to the same place as `swift run`. Pass a path to write elsewhere:
+`swift run fcpxml-dsl export presentation presentation.fcpxml`. The command
+prints every absolute path it writes.
+
+The bundled still is copied to `presentation-media/` beside the output, and the
+`.fcpxml` references that copy, so keep the two together. A `.build` clean
+doesn't break the export.
+
+To confirm Final Cut Pro accepts the file, import it into the running app:
+
+```sh
+swift run fcpxml-dsl verify-import presentation.fcpxml
+```
+
+`verify-import` imports into Final Cut Pro's **active library** (it needs
+Automation permission, plus Accessibility for the rejection-alert check), so
+remove the imported project by hand afterwards.
 
 ### Scripting inspector (macOS)
 

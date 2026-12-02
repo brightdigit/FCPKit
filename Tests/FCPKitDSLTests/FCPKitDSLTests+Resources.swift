@@ -121,7 +121,13 @@ extension FCPKitDSLTests {
     }
     #expect(video.ref?.rawValue == asset.id.rawValue)
     #expect(video.duration == "4s")
-    #expect(items.contains { if case .assetClip = $0 { return true }; return false } == false)
+    let hasAssetClip = items.contains { item in
+      if case .assetClip = item {
+        return true
+      }
+      return false
+    }
+    #expect(hasAssetClip == false)
   }
 
   @Test

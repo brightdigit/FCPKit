@@ -48,6 +48,10 @@ let package = Package(
             name: "fcpxml-diff",
             targets: ["FCPXMLDiffCLI"]
         ),
+        .executable(
+            name: "FCPKitDemoTool",
+            targets: ["FCPKitDemoTool"]
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/CoreOffice/XMLCoder.git", from: "0.17.0")
@@ -92,11 +96,20 @@ let package = Package(
             name: "FCPXMLDiffCLI",
             dependencies: ["FCPXMLDiff"]
         ),
+        // `swift run FCPKitDemoTool [dir] [--open]` (or Xcode's Run, no
+        // arguments) writes `fcpkit-demo/presentation.fcpxml` from
+        // `PresentationDocument` and prints its paths; `--open` imports it.
+        .executableTarget(
+            name: "FCPKitDemoTool",
+            dependencies: ["FCPKit", "FCPKitDemo", "FCPKitScripting"]
+        ),
         .testTarget(
             name: "FCPKitTests",
             dependencies: ["FCPKit", "FCPKitMediaTools", "FCPXMLDiff", "XMLCoder"],
             exclude: [
                 "FeaturePairs",
+                // Loaded from disk via #filePath (see XMLFixture.swift), not Bundle.module.
+                "Fixtures",
             ],
             resources: [
                 .copy("TestData")

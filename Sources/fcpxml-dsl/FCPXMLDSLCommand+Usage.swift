@@ -54,12 +54,18 @@ extension FCPXMLDSLCommand {
           fcpxml-dsl export transitions Left.mov Right.mov transitions.fcpxml
           fcpxml-dsl export titles Left.mov titles.fcpxml --text "Hello"
           fcpxml-dsl export rgb rgb.fcpxml
+          fcpxml-dsl export presentation
           fcpxml-dsl export presentation presentation.fcpxml
           fcpxml-dsl verify-import presentation.fcpxml
 
       DESCRIPTION:
           `export` probes media durations with AVFoundation, builds a typed DSL
           document, and writes FCPXML you can import into Final Cut Pro.
+          `export presentation` writes to `<package>/presentation-export/
+          presentation.fcpxml` when no output is given (the same place from
+          `swift run` and Xcode), copies its media into `<output>-media/` next
+          to the .fcpxml so the file stays valid after a `.build` clean, and
+          prints the absolute paths it wrote.
 
           `verify-import` opens the file in Final Cut Pro and confirms the
           project appears in the library (needs Automation permission; the

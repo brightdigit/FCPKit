@@ -81,9 +81,8 @@ internal struct MotionTransitionTests {
       return
     }
     let videoFilter = try #require(transition.filterVideo?.first)
-    #expect(videoFilter.param?.map(\.name) == [
-      "Look", "Amount", "Ease", "Ease Amount", "disableDRT",
-    ])
+    let paramNames = videoFilter.param?.map(\.name)
+    #expect(paramNames == ["Look", "Amount", "Ease", "Ease Amount", "disableDRT"])
     #expect(videoFilter.param?.first { $0.name == "Look" }?.value == "12 (Video)")
     #expect(videoFilter.param?.first { $0.name == "disableDRT" }?.value == "1")
 
