@@ -87,10 +87,18 @@ extension FCPXMLDSLCommand {
       print("Wrote RGB cut → \(output.path)")
     }
 
+    /// Writes the presentation and copies its media beside `output`.
+    ///
+    /// - Parameters:
+    ///   - libraryURL: The `.fcpbundle` written as `<library location>`; it must
+    ///     already exist for Final Cut Pro to import into it. `nil` writes none.
+    ///   - eventName: The event holding the project.
     internal static func exportPresentation(
       output: URL,
       projectName: String,
-      version: FCPXMLVersion
+      version: FCPXMLVersion,
+      libraryURL: URL?,
+      eventName: String
     ) async throws {
       // Thin editable shell in FCPKitDemo; this command only invokes it.
       try FileManager.default.createDirectory(
@@ -98,33 +106,15 @@ extension FCPXMLDSLCommand {
         withIntermediateDirectories: true
       )
       let image = try copyMedia(PresentationDocument.placeholderImageURL, besideOutput: output)
-      let library = newLibraryURL(named: projectName, in: output.deletingLastPathComponent())
       let document = PresentationDocument(
         projectName: projectName,
         imageURL: image,
-        libraryURL: library
+        libraryURL: libraryURL,
+        eventName: eventName
       )
       try write(document: document, to: output, version: version)
       print("Wrote presentation → \(output.path)")
       print("Copied media → \(image.path)")
-      print("Library → \(library.path) (Final Cut Pro creates it on import)")
-    }
-
-    /// A `<name> <timestamp>.fcpbundle` URL in `directory` that doesn't exist
-    /// yet, so each import gets its own new library and never clashes with an
-    /// earlier project of the same name.
-    private static func newLibraryURL(named name: String, in directory: URL) -> URL {
-      let formatter = DateFormatter()
-      formatter.locale = Locale(identifier: "en_US_POSIX")
-      formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
-      let base = "\(name) \(formatter.string(from: Date()))"
-      var candidate = directory.appendingPathComponent("\(base).fcpbundle", isDirectory: true)
-      var suffix = 2
-      while FileManager.default.fileExists(atPath: candidate.path) {
-        candidate = directory.appendingPathComponent("\(base) \(suffix).fcpbundle", isDirectory: true)
-        suffix += 1
-      }
-      return candidate
     }
 
     /// Copies `source` into `<output name>-media/` next to `output`, replacing
@@ -151,6 +141,14 @@ extension FCPXMLDSLCommand {
       .deletingLastPathComponent()
       .deletingLastPathComponent()
       .deletingLastPathComponent()
+  }
+
+  /// `export presentation`'s default library template,
+  /// `<package root>/presentation-export/Template.fcpbundle`.
+  internal static var defaultLibraryTemplate: URL {
+    defaultPresentationOutput
+      .deletingLastPathComponent()
+      .appendingPathComponent("Template.fcpbundle", isDirectory: true)
   }
 
   /// `export presentation`'s default output, `<package root>/presentation-export/`.

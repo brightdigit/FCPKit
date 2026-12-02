@@ -158,23 +158,57 @@ internal enum FCPXMLDSLCommand {
     ) async throws {
       let output = positionals.first.map { URL(fileURLWithPath: $0).standardizedFileURL }
         ?? defaultPresentationOutput
-      try await exportPresentation(
-        output: output,
-        projectName: projectName,
-        version: version
-      )
-      guard options["no-open"] == nil else {
+      let stamped = "\(projectName) \(timestamp())"
+      #if os(macOS)
+        let open = options["no-open"] == nil
+      #else
+        let open = false
+      #endif
+      guard open else {
+        try await exportPresentation(
+          output: output,
+          projectName: projectName,
+          version: version,
+          libraryURL: nil,
+          eventName: stamped
+        )
         return
       }
       #if os(macOS)
-        // Same path as verify-import; the export names a new library, so this
-        // never touches the active one.
-        try await importIntoFinalCut(
-          output,
-          expectedProject: projectName,
-          timeout: TimeInterval(options["timeout"] ?? "") ?? 30
+        // Final Cut Pro won't create a library from <library location>, so
+        // copy an empty template library and import into that copy.
+        let template = options["library-template"]
+          .map { URL(fileURLWithPath: $0).standardizedFileURL } ?? defaultLibraryTemplate
+        let library = try copyLibraryTemplate(
+          template,
+          into: output.deletingLastPathComponent(),
+          name: stamped
+        )
+        try await exportPresentation(
+          output: output,
+          projectName: projectName,
+          version: version,
+          libraryURL: library,
+          eventName: stamped
+        )
+        print("Library template → \(template.path)")
+        print("Library copy → \(library.path)")
+        try await importIntoLibrary(
+          library,
+          fcpxml: output,
+          project: projectName,
+          event: stamped,
+          timeout: TimeInterval(options["timeout"] ?? "") ?? 60
         )
       #endif
+    }
+
+    /// A sortable local timestamp safe for file and library names.
+    private static func timestamp() -> String {
+      let formatter = DateFormatter()
+      formatter.locale = Locale(identifier: "en_US_POSIX")
+      formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
+      return formatter.string(from: Date())
     }
   #endif
 

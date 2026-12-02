@@ -39,6 +39,8 @@ internal enum FCPXMLDSLCommandError: Error, LocalizedError {
   case finalCutUnavailable
   case importRejected(String)
   case importTimedOut(String)
+  case missingLibraryTemplate(String)
+  case libraryOpenTimedOut(String)
 
   internal var errorDescription: String? {
     switch self {
@@ -58,6 +60,15 @@ internal enum FCPXMLDSLCommandError: Error, LocalizedError {
       return "Final Cut Pro rejected the import:\n\(message)"
     case .importTimedOut(let names):
       return "timed out waiting for project(s) \(names) to appear in Final Cut Pro"
+    case .missingLibraryTemplate(let path):
+      return """
+        no library template at \(path)
+        Create an empty library in Final Cut Pro (File > New > Library), quit
+        Final Cut Pro, and copy the .fcpbundle there, or pass
+        --library-template <path>. Use --no-open to export without one.
+        """
+    case .libraryOpenTimedOut(let name):
+      return "timed out waiting for library \(name) to open in Final Cut Pro"
     }
   }
 }

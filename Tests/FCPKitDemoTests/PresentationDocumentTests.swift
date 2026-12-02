@@ -124,6 +124,16 @@ internal struct PresentationDocumentTests {
   internal func omittedLibraryURLWritesNoLocation() throws {
     let exported = try PresentationDocument().export()
     #expect(exported.library?.location == nil)
+    #expect(exported.library?.events?.first?.name == "Untitled")
+  }
+
+  @Test
+  internal func eventNameNamesTheEvent() throws {
+    let name = "FCPKit Presentation 2026-12-02 09.00.00"
+    let exported = try PresentationDocument(eventName: name).export()
+    let event = try #require(exported.library?.events?.first)
+    #expect(event.name == name)
+    #expect(event.projects?.first?.name == "FCPKit Presentation")
   }
 
   @Test

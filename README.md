@@ -165,9 +165,9 @@ own cut, then export it:
 swift run fcpxml-dsl export presentation
 ```
 
-The command exports the file and then imports it into Final Cut Pro (the same
-path as `verify-import`, below). Pass `--no-open` to export only:
-`swift run fcpxml-dsl export presentation --no-open`.
+By default the command then imports the file into a **new Final Cut Pro
+library** (see below). Pass `--no-open` to write the `.fcpxml` only, which needs
+no library template: `swift run fcpxml-dsl export presentation --no-open`.
 
 With no output path, the file goes to `presentation-export/presentation.fcpxml`
 at the package root, located from the source file's path, so Xcode's Run writes
@@ -179,14 +179,27 @@ The bundled still is copied to `presentation-media/` beside the output, and the
 `.fcpxml` references that copy, so keep the two together. A `.build` clean
 doesn't break the export.
 
-Each export also names a new library, `FCPKit Presentation <timestamp>.fcpbundle`
-next to the `.fcpxml`, as the library's `location`. The bundle doesn't exist
-until Final Cut Pro creates it on import, so every import lands in its own new
-library: nothing goes into your active library, and there's no "replace
-project" prompt. `PresentationDocument(libraryURL:)` sets this from code, and
-omitting it writes no `location`. These libraries pile up in
-`presentation-export/` (gitignored): close them in Final Cut Pro and delete
-them when you're done.
+The project goes in a timestamped event, `FCPKit Presentation <timestamp>`.
+
+Final Cut Pro can't create a library from an FCPXML `<library location>`; when
+the location doesn't exist, it asks which open library to import into. So the
+import starts from an **empty library template** you make once: in Final Cut
+Pro choose File > New > Library, quit Final Cut Pro, and copy the `.fcpbundle`
+to `presentation-export/Template.fcpbundle` (or pass
+`--library-template <path>`). On each export the command:
+
+1. copies the template to `presentation-export/FCPKit Presentation <timestamp>.fcpbundle`,
+   skipping Final Cut's `.lock`, `.lock-dir`, `.lock-info`, `__Sync__`, and
+   `__Temp` entries;
+2. writes that copy as the `.fcpxml`'s `<library location>`
+   (`PresentationDocument(libraryURL:eventName:)` from code);
+3. opens the copy in Final Cut Pro and waits for it to be listed;
+4. imports the `.fcpxml` and waits for the project to appear in that library's
+   timestamped event.
+
+Your other libraries are left alone. It prints the `.fcpxml`, media, template,
+and library copy paths. The copies pile up in `presentation-export/`
+(gitignored): close them in Final Cut Pro and delete them when you're done.
 
 To import an existing file and confirm Final Cut Pro accepts it:
 
