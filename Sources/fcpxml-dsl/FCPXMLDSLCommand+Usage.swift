@@ -64,9 +64,8 @@ extension FCPXMLDSLCommand {
           `export presentation` writes to `<package>/presentation-export/
           presentation.fcpxml` when no output is given (the same place from
           `swift run` and Xcode), copies its media into `<output>-media/` next
-          to the .fcpxml so the file stays valid after a `.build` clean, names
-          a new `<project> <timestamp>.fcpbundle` library beside it (Final Cut
-          Pro creates it on import), and prints the absolute paths.
+          to the .fcpxml so the file stays valid after a `.build` clean, and
+          prints the absolute paths it wrote.
 
           `verify-import` opens the file in Final Cut Pro and confirms the
           project appears in the library (needs Automation permission; the

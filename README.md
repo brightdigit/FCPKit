@@ -175,13 +175,6 @@ The bundled still is copied to `presentation-media/` beside the output, and the
 `.fcpxml` references that copy, so keep the two together. A `.build` clean
 doesn't break the export.
 
-Each export also names a new library, `FCPKit Presentation <timestamp>.fcpbundle`
-next to the `.fcpxml`, as the library's `location`. The bundle doesn't exist
-until Final Cut Pro creates it on import, so every import lands in its own new
-library: nothing goes into your active library, and there's no "replace
-project" prompt. `PresentationDocument(libraryURL:)` sets this from code, and
-omitting it writes no `location`.
-
 To confirm Final Cut Pro accepts the file, import it into the running app:
 
 ```sh
