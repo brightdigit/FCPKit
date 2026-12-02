@@ -47,47 +47,16 @@ extension FCPXMLDSLCommand {
       guard positionals.count == 1 else {
         throw FCPXMLDSLCommandError.usage
       }
-      try await importIntoFinalCut(
-        URL(fileURLWithPath: positionals[0]),
-        expectedProject: options["project"],
-        timeout: TimeInterval(options["timeout"] ?? "") ?? 30
-      )
-    }
-
-    /// Opens `fileURL` in Final Cut Pro and waits until its project appears in
-    /// any open library — including a new library Final Cut Pro creates from
-    /// the document's `<library location>` — or the import is rejected.
-    internal static func importIntoFinalCut(
-      _ fileURL: URL,
-      expectedProject: String?,
-      timeout: TimeInterval
-    ) async throws {
+      let fileURL = URL(fileURLWithPath: positionals[0])
       guard FileManager.default.fileExists(atPath: fileURL.path) else {
         throw FCPXMLDSLCommandError.fileNotFound(fileURL.path)
       }
-      let expected = try expectedProjectNames(in: fileURL, override: expectedProject)
+      let timeout = TimeInterval(options["timeout"] ?? "") ?? 30
+      let expected = try expectedProjectNames(in: fileURL, override: options["project"])
       let before = try await ensureFinalCutReady()
       try openInFinalCut(fileURL)
       print("Sent \(fileURL.lastPathComponent) to Final Cut Pro; waiting for \(expected)…")
       try await waitForImport(expected: expected, before: before, timeout: timeout)
-      reportLibraryLocation(in: fileURL)
-    }
-
-    /// When the document names a `<library location>`, says whether Final Cut
-    /// Pro created that library on disk.
-    private static func reportLibraryLocation(in fileURL: URL) {
-      guard
-        let data = try? Data(contentsOf: fileURL),
-        let location = try? FCPXMLParser().parse(data: data).library?.location,
-        let libraryURL = URL(string: location), libraryURL.isFileURL
-      else {
-        return
-      }
-      if FileManager.default.fileExists(atPath: libraryURL.path) {
-        print("Library created → \(libraryURL.path)")
-      } else {
-        print("warning: library not found at \(libraryURL.path)")
-      }
     }
 
     private static func expectedProjectNames(

@@ -90,8 +90,7 @@ internal enum FCPXMLDSLCommand {
         try await exportPresentationCommand(
           positionals,
           projectName: projectName,
-          version: version,
-          options: options
+          version: version
         )
       default:
         throw FCPXMLDSLCommandError.usage
@@ -153,8 +152,7 @@ internal enum FCPXMLDSLCommand {
     private static func exportPresentationCommand(
       _ positionals: [String],
       projectName: String,
-      version: FCPXMLVersion,
-      options: [String: String]
+      version: FCPXMLVersion
     ) async throws {
       let output = positionals.first.map { URL(fileURLWithPath: $0).standardizedFileURL }
         ?? defaultPresentationOutput
@@ -163,23 +161,8 @@ internal enum FCPXMLDSLCommand {
         projectName: projectName,
         version: version
       )
-      guard options["no-open"] == nil else {
-        return
-      }
-      #if os(macOS)
-        // Same path as verify-import; the export names a new library, so this
-        // never touches the active one.
-        try await importIntoFinalCut(
-          output,
-          expectedProject: projectName,
-          timeout: TimeInterval(options["timeout"] ?? "") ?? 30
-        )
-      #endif
     }
   #endif
-
-  /// Options that take no value; parsed as `"true"` when present.
-  private static let flagOptions: Set<String> = ["no-open"]
 
   private static func parseOptions(_ arguments: inout [String]) throws -> [String: String] {
     var values: [String: String] = [:]
@@ -190,16 +173,10 @@ internal enum FCPXMLDSLCommand {
         index += 1
         continue
       }
-      let name = String(token.dropFirst(2))
-      if flagOptions.contains(name) {
-        values[name] = "true"
-        arguments.remove(at: index)
-        continue
-      }
       guard index + 1 < arguments.count else {
         throw FCPXMLDSLCommandError.usage
       }
-      values[name] = arguments[index + 1]
+      values[String(token.dropFirst(2))] = arguments[index + 1]
       arguments.removeSubrange(index...(index + 1))
     }
     return values

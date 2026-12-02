@@ -40,15 +40,14 @@ extension FCPXMLDSLCommand {
           fcpxml-dsl export transitions <left> <right> [output.fcpxml]
           fcpxml-dsl export titles <media> [output.fcpxml]
           fcpxml-dsl export rgb [output.fcpxml]
-          fcpxml-dsl export presentation [output.fcpxml] [--no-open]
+          fcpxml-dsl export presentation [output.fcpxml]
           fcpxml-dsl verify-import <file.fcpxml>
 
       OPTIONS:
           --project <name>   Project name (defaults per kind; verify-import: expected name)
           --text <string>    Title text for `titles` (default: Title)
           --version <ver>    FCPXML version (default: 1.14)
-          --timeout <sec>    Import wait in seconds (default: 30)
-          --no-open          `export presentation`: don't import into Final Cut Pro
+          --timeout <sec>    verify-import wait in seconds (default: 30)
           -h, --help         Show this help
 
       EXAMPLES:
@@ -56,7 +55,7 @@ extension FCPXMLDSLCommand {
           fcpxml-dsl export titles Left.mov titles.fcpxml --text "Hello"
           fcpxml-dsl export rgb rgb.fcpxml
           fcpxml-dsl export presentation
-          fcpxml-dsl export presentation presentation.fcpxml --no-open
+          fcpxml-dsl export presentation presentation.fcpxml
           fcpxml-dsl verify-import presentation.fcpxml
 
       DESCRIPTION:
@@ -66,17 +65,13 @@ extension FCPXMLDSLCommand {
           presentation.fcpxml` when no output is given (the same place from
           `swift run` and Xcode), copies its media into `<output>-media/` next
           to the .fcpxml so the file stays valid after a `.build` clean, names
-          a new `<project> <timestamp>.fcpbundle` library beside it, and prints
-          the absolute paths. It then imports the file into Final Cut Pro the
-          way `verify-import` does; Final Cut Pro creates and opens the new
-          library, leaving the active one alone. `--no-open` skips the import.
+          a new `<project> <timestamp>.fcpbundle` library beside it (Final Cut
+          Pro creates it on import), and prints the absolute paths.
 
           `verify-import` opens the file in Final Cut Pro and confirms the
           project appears in the library (needs Automation permission; the
-          rejection alert check also needs Accessibility). The project counts
-          as imported once it appears in any open library. A file without a
-          `<library location>` imports into the active library and must be
-          cleaned up manually.
+          rejection alert check also needs Accessibility). The import lands in
+          the active library and must be cleaned up manually.
       """
     )
     // swiftlint:enable indentation_width

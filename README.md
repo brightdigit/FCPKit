@@ -165,10 +165,6 @@ own cut, then export it:
 swift run fcpxml-dsl export presentation
 ```
 
-The command exports the file and then imports it into Final Cut Pro (the same
-path as `verify-import`, below). Pass `--no-open` to export only:
-`swift run fcpxml-dsl export presentation --no-open`.
-
 With no output path, the file goes to `presentation-export/presentation.fcpxml`
 at the package root, located from the source file's path, so Xcode's Run writes
 to the same place as `swift run`. Pass a path to write elsewhere:
@@ -184,20 +180,17 @@ next to the `.fcpxml`, as the library's `location`. The bundle doesn't exist
 until Final Cut Pro creates it on import, so every import lands in its own new
 library: nothing goes into your active library, and there's no "replace
 project" prompt. `PresentationDocument(libraryURL:)` sets this from code, and
-omitting it writes no `location`. These libraries pile up in
-`presentation-export/` (gitignored): close them in Final Cut Pro and delete
-them when you're done.
+omitting it writes no `location`.
 
-To import an existing file and confirm Final Cut Pro accepts it:
+To confirm Final Cut Pro accepts the file, import it into the running app:
 
 ```sh
 swift run fcpxml-dsl verify-import presentation.fcpxml
 ```
 
-`verify-import` needs Automation permission, plus Accessibility for the
-rejection-alert check. It passes once the project appears in any open library.
-A file with no `<library location>` (such as the other `export` kinds) imports
-into your **active library**, so remove that project by hand afterwards.
+`verify-import` imports into Final Cut Pro's **active library** (it needs
+Automation permission, plus Accessibility for the rejection-alert check), so
+remove the imported project by hand afterwards.
 
 ### Scripting inspector (macOS)
 
