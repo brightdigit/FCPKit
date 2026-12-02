@@ -162,8 +162,14 @@ slides, transitions, and a bundled still image. Edit its `body` to author your
 own cut, then export it:
 
 ```sh
-swift run fcpxml-dsl export presentation presentation.fcpxml
+swift run fcpxml-dsl export presentation
 ```
+
+With no output path, the file goes to `presentation-export/presentation.fcpxml`
+at the package root, located from the source file's path, so Xcode's Run writes
+to the same place as `swift run`. Pass a path to write elsewhere:
+`swift run fcpxml-dsl export presentation presentation.fcpxml`. The command
+prints every absolute path it writes.
 
 The bundled still is copied to `presentation-media/` beside the output, and the
 `.fcpxml` references that copy, so keep the two together. A `.build` clean
