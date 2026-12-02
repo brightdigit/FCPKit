@@ -121,6 +121,7 @@ extension FCPKitDSLTests {
     }
     #expect(video.ref?.rawValue == asset.id.rawValue)
     #expect(video.duration == "4s")
+    #expect(video.start == "3600s")
     let hasAssetClip = items.contains { item in
       if case .assetClip = item {
         return true
@@ -131,7 +132,7 @@ extension FCPKitDSLTests {
   }
 
   @Test
-  internal func stillVideoAfterTransitionHasNoMediaStart() throws {
+  internal func stillVideoAfterTransitionHasHeadHandleFromStillOrigin() throws {
     struct Example: Document {
       var body: some DocumentContent {
         Sequence(format: .p1080p24) {
@@ -159,6 +160,9 @@ extension FCPKitDSLTests {
       return video
     }.first
     let video = try #require(stillVideo)
-    #expect(video.start == nil)
+    // FCP places stills at 3600s; the incoming cross dissolve (1s default)
+    // needs a T/2 head handle past that origin or FCP drops the transition.
+    let start = try #require(video.start.flatMap(FCPTime.init))
+    #expect(start.seconds == 3_600.5)
   }
 }

@@ -91,7 +91,7 @@ extension FCPXMLDSLCommand {
       throw FCPXMLDSLCommandError.finalCutUnavailable
     }
 
-    private static func openInFinalCut(_ fileURL: URL) throws {
+    internal static func openInFinalCut(_ fileURL: URL) throws {
       try runOpenTool(["-b", FCPApplication.bundleIdentifier, fileURL.path])
     }
 

@@ -38,8 +38,9 @@ import Foundation
 /// found from this file's path, so `swift run` and Xcode's Run (which
 /// starts in DerivedData) write to the same place, with no arguments.
 ///
-/// Each run names the project `FCPKit Presentation <timestamp>`, so
-/// repeated imports never clash with an earlier one. The .fcpxml, media and
+/// Each run names the project `FCPKit Presentation <timestamp>` and the
+/// event `FCPKit Demo <timestamp>`, so repeated imports never clash with an
+/// earlier one. The .fcpxml, media and
 /// project name are always printed. `--open` also opens the file in Final
 /// Cut Pro, which asks which library to import into (even with no
 /// `<library location>`), then waits for the project to appear.
@@ -60,9 +61,16 @@ internal enum FCPKitDemoToolCommand {
     )
     let output = options.directory.appending(path: "presentation.fcpxml")
     let image = try copyMedia(PresentationDocument.placeholderImageURL, into: options.directory)
-    let project = "FCPKit Presentation \(timestamp())"
+    let stamp = timestamp()
+    let project = "FCPKit Presentation \(stamp)"
     let document = PresentationDocument(projectName: project, imageURL: image)
-    try FCPXMLParser().write(try document.export(), to: output)
+    var model = try document.export()
+    // Name the (otherwise "Untitled") event per run too, so a re-import
+    // lands in its own event instead of merging into an earlier one.
+    for index in model.library?.events?.indices ?? 0..<0 {
+      model.library?.events?[index].name = "FCPKit Demo \(stamp)"
+    }
+    try FCPXMLParser().write(model, to: output)
     print("wrote   \(output.path)")
     print("media   \(image.path)")
     print("project \(project)")

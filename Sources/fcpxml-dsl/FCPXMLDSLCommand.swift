@@ -45,19 +45,22 @@ internal enum FCPXMLDSLCommand {
   }
 
   private static func run(_ arguments: [String]) async throws {
-    if arguments.isEmpty || arguments.contains("-h") || arguments.contains("--help") {
+    if arguments.contains("-h") || arguments.contains("--help") {
       printUsage()
+      return
+    }
+    guard !arguments.isEmpty else {
+      // No arguments (e.g. Run in Xcode): export the presentation demo, which
+      // needs no media, to its default `presentation-export/` output and
+      // auto-open it in Final Cut Pro.
+      let written = try await export(kind: "presentation", positionals: [], options: [:])
+      try openExported(written)
       return
     }
     var rest = Array(arguments.dropFirst())
     switch arguments.first {
     case "export":
-      guard !rest.isEmpty else {
-        throw FCPXMLDSLCommandError.usage
-      }
-      let kind = rest.removeFirst()
-      let options = try parseOptions(&rest)
-      try await export(kind: kind, positionals: rest, options: options)
+      try await runExport(rest)
     case "verify-import":
       let options = try parseOptions(&rest)
       try await verifyImport(positionals: rest, options: options)
@@ -66,28 +69,35 @@ internal enum FCPXMLDSLCommand {
     }
   }
 
-  private static func export(
+  /// Exports the named document and returns the written file URL.
+  @discardableResult
+  internal static func export(
     kind: String,
     positionals: [String],
     options: [String: String]
-  ) async throws {
+  ) async throws -> URL {
     #if canImport(AVFoundation)
       let version = FCPXMLVersion(options["version"] ?? "1.14")
-      let projectName = options["project"] ?? defaultProjectName(for: kind)
+      // Timestamped by default so repeated imports never clash.
+      let projectName = options["project"] ?? "\(defaultProjectName(for: kind)) \(runTimestamp)"
       switch kind {
       case "transitions":
-        try await exportTransitionsCommand(positionals, projectName: projectName, version: version)
+        return try await exportTransitionsCommand(
+          positionals,
+          projectName: projectName,
+          version: version
+        )
       case "titles":
-        try await exportTitlesCommand(
+        return try await exportTitlesCommand(
           positionals,
           projectName: projectName,
           titleText: options["text"] ?? "Title",
           version: version
         )
       case "rgb":
-        try await exportRGBCommand(positionals, projectName: projectName, version: version)
+        return try await exportRGBCommand(positionals, projectName: projectName, version: version)
       case "presentation":
-        try await exportPresentationCommand(
+        return try await exportPresentationCommand(
           positionals,
           projectName: projectName,
           version: version
@@ -105,17 +115,21 @@ internal enum FCPXMLDSLCommand {
       _ positionals: [String],
       projectName: String,
       version: FCPXMLVersion
-    ) async throws {
+    ) async throws -> URL {
       guard positionals.count >= 2 else {
         throw FCPXMLDSLCommandError.usage
       }
+      let output = URL(
+        fileURLWithPath: positionals.count > 2 ? positionals[2] : "transitions.fcpxml"
+      )
       try await exportTransitions(
         left: URL(fileURLWithPath: positionals[0]),
         right: URL(fileURLWithPath: positionals[1]),
-        output: URL(fileURLWithPath: positionals.count > 2 ? positionals[2] : "transitions.fcpxml"),
+        output: output,
         projectName: projectName,
         version: version
       )
+      return output
     }
 
     private static func exportTitlesCommand(
@@ -123,37 +137,40 @@ internal enum FCPXMLDSLCommand {
       projectName: String,
       titleText: String,
       version: FCPXMLVersion
-    ) async throws {
+    ) async throws -> URL {
       guard positionals.count >= 1 else {
         throw FCPXMLDSLCommandError.usage
       }
+      let output = URL(fileURLWithPath: positionals.count > 1 ? positionals[1] : "titles.fcpxml")
       try await exportTitles(
         media: URL(fileURLWithPath: positionals[0]),
-        output: URL(fileURLWithPath: positionals.count > 1 ? positionals[1] : "titles.fcpxml"),
+        output: output,
         projectName: projectName,
         titleText: titleText,
         version: version
       )
+      return output
     }
 
     private static func exportRGBCommand(
       _ positionals: [String],
       projectName: String,
       version: FCPXMLVersion
-    ) async throws {
+    ) async throws -> URL {
       let output = URL(fileURLWithPath: positionals.first ?? "rgb.fcpxml")
       try await exportRGB(
         output: output,
         projectName: projectName,
         version: version
       )
+      return output
     }
 
     private static func exportPresentationCommand(
       _ positionals: [String],
       projectName: String,
       version: FCPXMLVersion
-    ) async throws {
+    ) async throws -> URL {
       let output =
         positionals.first.map { URL(fileURLWithPath: $0).standardizedFileURL }
         ?? defaultPresentationOutput
@@ -162,39 +179,7 @@ internal enum FCPXMLDSLCommand {
         projectName: projectName,
         version: version
       )
+      return output
     }
   #endif
-
-  private static func parseOptions(_ arguments: inout [String]) throws -> [String: String] {
-    var values: [String: String] = [:]
-    var index = 0
-    while index < arguments.count {
-      let token = arguments[index]
-      guard token.hasPrefix("--") else {
-        index += 1
-        continue
-      }
-      guard index + 1 < arguments.count else {
-        throw FCPXMLDSLCommandError.usage
-      }
-      values[String(token.dropFirst(2))] = arguments[index + 1]
-      arguments.removeSubrange(index...(index + 1))
-    }
-    return values
-  }
-
-  private static func defaultProjectName(for kind: String) -> String {
-    switch kind {
-    case "transitions":
-      return "DSL Transitions"
-    case "titles":
-      return "DSL Titles"
-    case "rgb":
-      return "DSL RGB"
-    case "presentation":
-      return "FCPKit Presentation"
-    default:
-      return "DSL Export"
-    }
-  }
 }

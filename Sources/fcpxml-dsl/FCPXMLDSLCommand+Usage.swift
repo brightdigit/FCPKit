@@ -37,6 +37,7 @@ extension FCPXMLDSLCommand {
       fcpxml-dsl - Export FCPKitDSL documents to FCPXML for Final Cut import
 
       USAGE:
+          fcpxml-dsl                      (export presentation --open)
           fcpxml-dsl export transitions <left> <right> [output.fcpxml]
           fcpxml-dsl export titles <media> [output.fcpxml]
           fcpxml-dsl export rgb [output.fcpxml]
@@ -44,10 +45,12 @@ extension FCPXMLDSLCommand {
           fcpxml-dsl verify-import <file.fcpxml>
 
       OPTIONS:
-          --project <name>   Project name (defaults per kind; verify-import: expected name)
+          --project <name>   Project name (default: per kind + timestamp; verify-import:
+                             expected name). The event is always "FCPKit Demo <timestamp>".
           --text <string>    Title text for `titles` (default: Title)
           --version <ver>    FCPXML version (default: 1.14)
           --timeout <sec>    verify-import wait in seconds (default: 30)
+          --open             export: open the written file in Final Cut Pro
           -h, --help         Show this help
 
       EXAMPLES:
@@ -56,6 +59,7 @@ extension FCPXMLDSLCommand {
           fcpxml-dsl export rgb rgb.fcpxml
           fcpxml-dsl export presentation
           fcpxml-dsl export presentation presentation.fcpxml
+          fcpxml-dsl export presentation presentation.fcpxml --open
           fcpxml-dsl verify-import presentation.fcpxml
 
       DESCRIPTION:

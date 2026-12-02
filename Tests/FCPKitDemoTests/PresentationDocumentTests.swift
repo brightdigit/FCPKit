@@ -34,6 +34,7 @@ import FCPKitDemo
 import FCPXMLDiff
 import Foundation
 import Testing
+
 // swiftlint:enable sorted_imports
 
 @Suite
@@ -64,12 +65,13 @@ internal struct PresentationDocumentTests {
     try expectTransition(items[3], named: TransitionPreset.push.name)
     try expectTransition(items[5], named: TransitionPreset.crossDissolve.name)
 
-    // Host durations after 1s centered-overlap packing; titles inherit authored host length.
+    // Host durations after 1s centered-overlap packing; host-length titles
+    // shrink with their hosts so neighbouring titles never overlap.
     let expected: [(host: Double, title: Double)] = [
-      (1.5, 2.0),
-      (4.0, 5.0),
-      (2.0, 3.0),
-      (3.5, 4.0),
+      (1.5, 1.5),
+      (4.0, 4.0),
+      (2.0, 2.0),
+      (3.5, 3.5),
     ]
     for (pairIndex, pair) in expected.enumerated() {
       try expectTitledHost(items[pairIndex * 2], host: pair.host, title: pair.title)
